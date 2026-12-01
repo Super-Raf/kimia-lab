@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab & Arena Kimia (Mode Sekolah & Olimpiade OSN)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="track-school">
+
+    <header class="app-header">
+        <h1>Laboratorium & Arena Kimia Interaktif</h1>
+        <p class="subtitle">Tabel Periodik 118 Unsur, Tren Periodik, Ikatan Kimia & Stoikiometri (Kurikulum Sekolah & OSN).</p>
+
+        <!-- Sakelar Utama Mode Sekolah vs Mode Olimpiade -->
+        <div class="track-switcher">
+            <button id="btn-track-school" class="track-btn active" onclick="setTrackMode('school')">
+                🏫 Mode Sekolah (Golongan IA–VIIIA)
+            </button>
+            <button id="btn-track-olympiad" class="track-btn" onclick="setTrackMode('olympiad')">
+                🏆 Mode Olimpiade / OSN (Semua 1–118)
+            </button>
+        </div>
+
+        <div id="track-indicator" class="track-indicator">
+            Aktif: <strong>Mode Sekolah</strong> — Fokus Golongan IA–VIIIA, Geometri VSEPR dasar, Kepolaran, dan Stoikiometri SMA.
+        </div>
+
+        <!-- Navigasi 4 Tab Utama -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchView('table-view', this)">1. Tabel Periodik (SPU)</button>
+            <button class="tab-btn" onclick="switchView('quiz-view', this)">2. Kuis SPU & Tren</button>
+            <button class="tab-btn" onclick="switchView('bonding-view', this)">3. Ikatan Kimia</button>
+            <button class="tab-btn" onclick="switchView('stoich-view', this)">4. Stoikiometri</button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         TAB 1: TABEL PERIODIK INTERAKTIF
+         ===================================================================== -->
+    <main id="table-view" class="view-section active">
+        <div class="heatmap-controls">
+            <span>Warna & Data SPU:</span>
+            <button class="hm-btn active" onclick="setHeatmapMode('category', this)">Kategori Unsur</button>
+            <button class="hm-btn" onclick="setHeatmapMode('radius', this)">Jari-Jari Atom (pm)</button>
+            <button class="hm-btn" onclick="setHeatmapMode('ie', this)">Energi Ionisasi (kJ/mol)</button>
+            <button class="hm-btn" onclick="setHeatmapMode('ea', this)">Afinitas Elektron (kJ/mol)</button>
+            <button class="hm-btn" onclick="setHeatmapMode('en', this)">Keelektronegatifan</button>
+        </div>
+
+        <div id="school-layout-bar" class="school-layout-bar">
+            <span>Tata Letak Golongan Utama:</span>
+            <button id="btn-layout-full" class="layout-btn active" onclick="setSchoolLayout('dimmed')">
+                18 Kolom Standar (Golongan B Diredupkan)
+            </button>
+            <button id="btn-layout-compact" class="layout-btn" onclick="setSchoolLayout('compact')">
+                8 Kolom Rapat (Hanya IA – VIIIA)
+            </button>
+        </div>
+
+        <div id="trend-banner" class="trend-banner"></div>
+
+        <div class="table-scroll">
+            <div class="periodic-table" id="ptable"></div>
+        </div>
+
+        <div class="legend" id="legend-box">
+            <div class="leg-item"><div class="leg-color alkali"></div>Alkali (IA)</div>
+            <div class="leg-item"><div class="leg-color alkaline-earth"></div>Alkali Tanah (IIA)</div>
+            <div class="leg-item" data-osn-only="true"><div class="leg-color transition"></div>Logam Transisi (Gol. B)</div>
+            <div class="leg-item"><div class="leg-color post-transition"></div>Logam Pasca-Transisi</div>
+            <div class="leg-item"><div class="leg-color metalloid"></div>Metaloid</div>
+            <div class="leg-item"><div class="leg-color nonmetal"></div>Nonlogam</div>
+            <div class="leg-item"><div class="leg-color halogen"></div>Halogen (VIIA)</div>
+            <div class="leg-item"><div class="leg-color noble-gas"></div>Gas Mulia (VIIIA)</div>
+            <div class="leg-item" data-osn-only="true"><div class="leg-color lanthanide"></div>Lantanida (4f)</div>
+            <div class="leg-item" data-osn-only="true"><div class="leg-color actinide"></div>Aktinida (5f)</div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         TAB 2: KUIS SPU & TREN PERIODIK
+         ===================================================================== -->
+    <section id="quiz-view" class="view-section">
+        <div class="quiz-container">
+            <div class="quiz-settings">
+                <div class="setting-group">
+                    <label for="quiz-mode">Jenis Latihan SPU & Tren:</label>
+                    <select id="quiz-mode" onchange="generateQuestion()"></select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="quiz-topic">Fokus Sifat Periodik:</label>
+                    <select id="quiz-topic" onchange="generateQuestion()">
+                        <option value="all">Semua Sifat Periodik</option>
+                        <option value="radius">Jari-Jari Atom & Ion</option>
+                        <option value="ie">Energi Ionisasi (IE₁, IE₂, IE Bertingkat)</option>
+                        <option value="ea">Afinitas Elektron (AE)</option>
+                        <option value="en">Keelektronegatifan (KE)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="scoreboard">
+                <div class="score-box"><span id="score-mode-label">Skor Sekolah</span><strong id="score-val">0</strong></div>
+                <div class="score-box"><span>Benar Beruntun</span><strong id="streak-val">0 🔥</strong></div>
+                <div class="score-box"><span>Terjawab</span><strong id="total-val">0</strong></div>
+                <div class="score-box"><span>Akurasi</span><strong id="acc-val">0%</strong></div>
+            </div>
+
+            <div class="question-card">
+                <div class="q-badges">
+                    <span class="badge badge-track" id="q-track-badge">🏫 MODE SEKOLAH</span>
+                    <span class="badge badge-type" id="q-type-badge">TEBAK POSISI SPU</span>
+                    <span class="badge badge-topic" id="q-topic-badge">GOLONGAN A</span>
+                </div>
+
+                <h2 id="q-title" class="q-title">Memuat soal...</h2>
+                <div id="q-extra-data" class="q-extra-data"></div>
+                <div id="options-grid" class="options-grid"></div>
+
+                <div id="explanation-box" class="explanation-box hidden">
+                    <h4 id="exp-status">Pembahasan</h4>
+                    <p id="exp-text"></p>
+                </div>
+
+                <div class="quiz-footer">
+                    <span class="shortcut-hint">Pintasan: Tombol [1–4] pilih jawaban, [Enter] soal berikutnya</span>
+                    <button class="next-btn" onclick="generateQuestion()">Soal Berikutnya ➔</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: IKATAN KIMIA
+         ===================================================================== -->
+    <section id="bonding-view" class="view-section">
+        <div class="quiz-container">
+            <div class="sub-tabs">
+                <button class="sub-btn active" onclick="switchSubPanel('bond-quiz-panel', this)">Arena Latihan Ikatan Kimia</button>
+                <button class="sub-btn" onclick="switchSubPanel('bond-lab-panel', this)">Kalkulator Δχ, Orde Ikatan & Tabel VSEPR</button>
+            </div>
+
+            <div id="bond-quiz-panel" class="sub-panel active">
+                <div class="quiz-settings">
+                    <div class="setting-group">
+                        <label for="bond-quiz-mode">Topik Latihan Ikatan Kimia:</label>
+                        <select id="bond-quiz-mode" onchange="generateBondQuestion()"></select>
+                    </div>
+                </div>
+
+                <div class="scoreboard">
+                    <div class="score-box"><span>Skor Ikatan</span><strong id="bond-score-val">0</strong></div>
+                    <div class="score-box"><span>Benar Beruntun</span><strong id="bond-streak-val">0 🔥</strong></div>
+                    <div class="score-box"><span>Terjawab</span><strong id="bond-total-val">0</strong></div>
+                    <div class="score-box"><span>Akurasi</span><strong id="bond-acc-val">0%</strong></div>
+                </div>
+
+                <div class="question-card">
+                    <div class="q-badges">
+                        <span class="badge badge-track" id="bond-track-badge">IKATAN KIMIA</span>
+                        <span class="badge badge-type" id="bond-type-badge">PREDIKSI IKATAN</span>
+                    </div>
+
+                    <h2 id="bond-q-title" class="q-title">Memuat soal ikatan kimia...</h2>
+                    <div id="bond-extra-data" class="q-extra-data"></div>
+                    <div id="bond-options-grid" class="options-grid"></div>
+
+                    <div id="bond-exp-box" class="explanation-box hidden">
+                        <h4 id="bond-exp-status">Pembahasan</h4>
+                        <p id="bond-exp-text"></p>
+                    </div>
+
+                    <div class="quiz-footer">
+                        <span class="shortcut-hint">Pintasan: Tombol [1–4] pilih jawaban, [Enter] soal berikutnya</span>
+                        <button class="next-btn" onclick="generateBondQuestion()">Soal Berikutnya ➔</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bond-lab-panel" class="sub-panel">
+                <div id="bond-lab-content" class="lab-card"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: STOIKIOMETRI
+         ===================================================================== -->
+    <section id="stoich-view" class="view-section">
+        <div class="quiz-container">
+            <div class="sub-tabs">
+                <button class="sub-btn active" onclick="switchSubPanel('stoich-quiz-panel', this)">Arena Hitungan Stoikiometri</button>
+                <button class="sub-btn" onclick="switchSubPanel('stoich-lab-panel', this)">Kalkulator Jembatan Mol & Gas Ideal</button>
+            </div>
+
+            <div id="stoich-quiz-panel" class="sub-panel active">
+                <div class="quiz-settings">
+                    <div class="setting-group">
+                        <label for="stoich-quiz-mode">Tipe Soal Hitungan Stoikiometri:</label>
+                        <select id="stoich-quiz-mode" onchange="generateStoichQuestion()"></select>
+                    </div>
+                </div>
+
+                <div class="scoreboard">
+                    <div class="score-box"><span>Skor Stoikiometri</span><strong id="stoich-score-val">0</strong></div>
+                    <div class="score-box"><span>Benar Beruntun</span><strong id="stoich-streak-val">0 🔥</strong></div>
+                    <div class="score-box"><span>Terjawab</span><strong id="stoich-total-val">0</strong></div>
+                    <div class="score-box"><span>Akurasi</span><strong id="stoich-acc-val">0%</strong></div>
+                </div>
+
+                <div class="question-card">
+                    <div class="q-badges">
+                        <span class="badge badge-track" id="stoich-track-badge">STOIKIOMETRI</span>
+                        <span class="badge badge-type" id="stoich-type-badge">HITUNGAN MOL</span>
+                    </div>
+
+                    <div id="stoich-ar-strip" class="ar-strip"></div>
+                    <h2 id="stoich-q-title" class="q-title">Memuat soal stoikiometri...</h2>
+                    <div id="stoich-extra-data" class="q-extra-data"></div>
+                    <div id="stoich-options-grid" class="options-grid"></div>
+
+                    <div id="stoich-exp-box" class="explanation-box hidden">
+                        <h4 id="stoich-exp-status">Langkah Penyelesaian</h4>
+                        <p id="stoich-exp-text"></p>
+                    </div>
+
+                    <div class="quiz-footer">
+                        <span class="shortcut-hint">Pintasan: Tombol [1–4] pilih jawaban, [Enter] soal berikutnya</span>
+                        <button class="next-btn" onclick="generateStoichQuestion()">Soal Baru (Angka Acak) ➔</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="stoich-lab-panel" class="sub-panel">
+                <div id="stoich-lab-content" class="lab-card"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL DETAIL UNSUR SPU -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-modal">&times;</span>
+            <div class="modal-header">
+                <div class="m-box" id="m-box">H</div>
+                <div class="m-title">
+                    <h3 id="m-name">Hidrogen</h3>
+                    <p>Nomor Atom: <strong id="m-z" style="color:white;">1</strong> • Simbol: <strong id="m-sym" style="color:white;">H</strong> • <strong id="m-group" style="color:#38bdf8;">Golongan IA</strong></p>
+                    <p id="m-cat">Kategori: Nonlogam</p>
+                    <p class="m-config">Konfigurasi: <code id="m-config">1s¹</code></p>
+                </div>
+            </div>
+
+            <div class="m-stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Jari-Jari Atom</span>
+                    <strong id="m-radius">-</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Energi Ionisasi ke-1</span>
+                    <strong id="m-ie">-</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Afinitas Elektron</span>
+                    <strong id="m-ea">-</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Keelektronegatifan</span>
+                    <strong id="m-en">-</strong>
+                </div>
+            </div>
+
+            <div class="m-body">
+                <h4>Deskripsi & Sifat Inti:</h4>
+                <p id="m-desc"></p>
+                <h4>Fungsi / Kegunaan Utama:</h4>
+                <p id="m-use"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="data_unsur.js"></script>
+    <script src="ikatan_stoikiometri.js"></script>
+    <script src="kuis_olimpiade.js"></script>
+</body>
+</html>
